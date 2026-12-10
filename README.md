@@ -32,4 +32,4 @@
 - 可选的浏览器集成测试使用 Playwright 和 Chrome for Testing。在 Node 能解析 `playwright` 且已安装对应 Chromium 的环境运行 `node tests/chrome.cjs`。脚本使用隔离的临时配置和测试页面。
 - 运行 `./package_for_web_store.sh` 在本地生成源码 ZIP，不上传商店。
 
-2026-12-10 修改自 Peter White 的 [Simple Tab Sorter 0.4.2](https://github.com/pwhite2/simple-tab-sorter/tree/c0b56f545f3d6f32f0d04e782bdfbfc154a9ae9f)，图标由 Logan White 设计。沿用 [GPL-3.0](LICENSE)。
+2026-12-10 修改自 Peter White 的 [Simple Tab Sorter 0.4.2](https://github.com/pwhite2/simple-tab-sorter/tree/c0b56f545f3d6f32f0d04e782bdfbfc154a9ae9f)，原版图标由 Logan White 设计。沿用 [GPL-3.0](LICENSE)。

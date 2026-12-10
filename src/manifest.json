@@ -3,6 +3,12 @@
     "description": "点击图标，按完整域名归入已有分组，分别排序组内和未分组的标签页。不创建新分组。",
     "version": "0.4.2.1",
     "manifest_version": 3,
+    "icons": {
+        "16": "img/16.png",
+        "32": "img/32.png",
+        "48": "img/48.png",
+        "128": "img/128.png"
+    },
     "permissions": ["tabs", "tabGroups", "storage"],
     "background": {
         "service_worker": "background.js"
@@ -11,9 +17,10 @@
         "default_title": "Simple Tab Sorter 增强版 · 整理当前窗口",
         "default_popup": "./popup.html",
         "default_icon": {
-            "128": "img/128.png",
+            "16": "img/16.png",
+            "32": "img/32.png",
             "48": "img/48.png",
-            "16": "img/16.png"
+            "128": "img/128.png"
         }
     },
     "options_page": "./options.html"
