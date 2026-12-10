@@ -1,0 +1,25 @@
+README.md
+  s_33597ac2787df3::t_e325997f2ad991 35
+src/options.html
+  s_33597ac2787df3::t_3a1a262e4a0c3b 106
+src/manifest.json
+  s_33597ac2787df3::t_9c3544b426a065 6-11,20-21,23
+src/about.html
+  s_33597ac2787df3::t_4c87a7aed20b76 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612100003.100",
+  "base_commit_sha": "1f8a904bf99a04f937e35f80b5fe4b787c4c623c",
+  "prompts": {},
+  "sessions": {
+    "s_33597ac2787df3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25fc0-7ba2-7fd2-8fc6-367e0c50b0dd",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "kongyzhao <kongyzhao@didiglobal.com>"
+    }
+  }
+}
