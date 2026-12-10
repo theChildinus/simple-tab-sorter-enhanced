@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
     <meta charset="utf-8">
     <meta name="author" content="Peter White">
-    <title>Simple Tab Sorter: Settings Page</title>
+    <title>设置 · Simple Tab Sorter 增强版</title>
 
     <!-- Bootstrap core CSS -->
     <link rel="stylesheet" href="bootstrap.min.css"/>
@@ -13,7 +13,7 @@
 
 <body>
     <div class="container bg-light">
-        <h3 class="navbar-brand h3">Simple Tab Sorter</h3>
+        <h3 class="navbar-brand h3">Simple Tab Sorter 增强版</h3>
     </div>
     <div class="container">
         <div class="row">
@@ -21,13 +21,13 @@
                 <div class="sidebar-sticky">
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a class="nav-link active" href="#">Settings</a>
+                            <a class="nav-link active" href="#">设置</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="userguide.html">User Guide</a>
+                            <a class="nav-link" href="userguide.html">使用说明</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="about.html">About</a>
+                            <a class="nav-link" href="about.html">关于</a>
                         </li>
                     </ul>
                 </div>
@@ -36,46 +36,49 @@
             <main role="main" class="col-md-9 ml-md-auto col-lg-10 px-4">
             <form id="settings-form" class="justify-content-start">
                 <div class="form-group">
-                    <h3 class="padded-title">Settings</h3>
+                    <h3 class="padded-title">整理当前窗口</h3>
+                    <p>点击扩展图标，按完整域名把标签页移入唯一匹配的已有分组。找不到分组或有多个匹配时，标签页留在组外参与排序。</p>
+                    <p class="text-muted">不会新建分组，也不会改变已分组标签页的归属。<a href="userguide.html">查看示例和例外情况</a></p>
                 </div>
                 <div class="setting-group">
                     <div class="form-group">
-                        <label for="sortBy">Sort By:<br/>
+                        <label for="sortBy">组内和未分组标签页的排序方式<br/>
                         <select class="form-control" id="sortBy">
-                            <option value="title">Title</option>
-                            <option value="url">URL</option>
-                            <option value="custom">Custom</option>
+                            <option value="title">网页标题</option>
+                            <option value="url">网址（URL）</option>
+                            <option value="custom">自定义网站顺序</option>
                         </select>
                         </label>
                     </div>
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" id="sortPinnedTabs" name="sortPinnedTabs">
                         <label class="form-check-label" for="sortPinnedTabs">
-                            Sort pinned tabs
+                            对固定标签页单独排序
                         </label>
                     </div>
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" id="groupSuspendedTabs" name="groupSuspendedTabs">
                         <label class="form-check-label" for="groupSuspendedTabs">
-                            Group suspended tabs together (if unchecked, enter Tab suspender extension id directly below)
+                            将休眠扩展挂起的页面排在各自区域的前面
                         </label>
+                        <label for="tabSuspenderExtensionId" class="mt-2 text-muted">休眠扩展 ID（未使用此类扩展时保留默认值）</label>
                         <input type="text" class="form-control" id="tabSuspenderExtensionId" name="tabSuspenderExtensionId" value="">
                     </div>
                 </div>
                 <div class="setting-group">
                     <div class="form-group">
-                        <h5>These settings only apply to "Sort By: Custom"</h5>
-                        <label for="groupFrom">Group From:<br/>
+                        <h5>自定义网站顺序</h5>
+                        <label for="groupFrom">按网站首次出现的位置排列<br/>
                         <select class="form-control" id="groupFrom">
-                            <option value="leftToRight">Left to Right</option>
-                            <option value="rightToLeft">Right to Left</option>
+                            <option value="leftToRight">从左到右</option>
+                            <option value="rightToLeft">从右到左</option>
                         </select>
                         </label>
                     </div>
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" id="preserveOrderWithinGroups" name="preserveOrderWithinGroups">
                         <label class="form-check-label" for="preserveOrderWithinGroups">
-                            Preserve order within groups
+                            保留同一网站内的标签页顺序
                         </label>
                     </div>
                 </div>
@@ -84,10 +87,10 @@
                 </div>
                 <div class="row">
                     <div class="col-auto">
-                        <button id="save" class="btn btn-primary" type="submit" disabled>Save</button>
+                        <button id="save" class="btn btn-primary" type="submit" disabled>保存</button>
                     </div>
                     <div class="col-auto">
-                        <div id="status" class="btn alert-success invisible">Settings Saved</div>
+                        <div id="status" class="btn alert-success invisible">已保存</div>
                     </div>
                 </div>
                 <div class="row">
@@ -95,12 +98,12 @@
                 </div>
                 <div class="row">
                     <div class="col">
-                        <div>Brought to you by <a href="https://peterwhite.net" target="_blank">Peter White</a></div>
+                        <div>原作者 <a href="https://peterwhite.net" target="_blank">Peter White</a></div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col">
-                        <div>Icon design by Logan White</div>
+                        <div>图标设计 Logan White</div>
                     </div>
                 </div>
             </form>

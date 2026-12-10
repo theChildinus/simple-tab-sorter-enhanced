@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
     <meta charset="utf-8">
     <meta name="author" content="Peter White">
-    <title>Simple Tab Sorter: User Guide</title>
+    <title>使用说明 · Simple Tab Sorter 增强版</title>
 
     <!-- Bootstrap core CSS -->
     <link rel="stylesheet" href="bootstrap.min.css"/>
@@ -13,7 +13,7 @@
 
 <body>
     <div class="container bg-light">
-        <h3 class="navbar-brand h3">Simple Tab Sorter</h3>
+        <h3 class="navbar-brand h3">Simple Tab Sorter 增强版</h3>
     </div>
     <div class="container">
         <div class="row">
@@ -21,118 +21,36 @@
                 <div class="sidebar-sticky">
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a class="nav-link" href="options.html">Settings</a>
+                            <a class="nav-link" href="options.html">设置</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link active" href="#">User Guide</a>
+                            <a class="nav-link active" href="#">使用说明</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="about.html">About</a>
+                            <a class="nav-link" href="about.html">关于</a>
                         </li>
                     </ul>
                 </div>
             </nav>
 
-            <main role="main" class="col-md-9 ml-sm-auto col-lg-10 px-4">
-                <div class="table">
-                    <table class="table table-md">
-                        <tbody>
-                            <tr class="row justify-content-start">
-                                <td colspan="col-md-2"><h3>User Guide (<span id="version"></span>)</h3></td>
-                            </tr>
-                            <tr class="row justify-content-start mt-n4">
-                                <td class="col-md-12">
-                                    <p>Thanks for taking the time to read this page. Doing so will, hopefully, save you time and improve your experience with this extension!
-                                        Please refer back to this page after receiving updates because behavioral changes may be introduced as a result of any bug fixes or enhancement requests.
-                                    </p>
-                                    <h4>Simple Tab Sorter or Super Tab Sorter - which one's right for you?</h4>
-                                    <p>
-                                        Simple Tab Sorter has grown in complexity since its initial release, as a result of user feedback (which is greatly appreciated) and significant changes made to the Chrome browser and API (no so much). It's reached the point 
-                                        where it doesn't feel as "Simple" as I had intially intended and I'm having to say "No" to feature requests that conflict with my design goals of being "Simple" and lightweight.
-                                    </p>
-                                    <p>
-                                        I created <a href="https://chromewebstore.google.com/detail/super-tab-sorter/jjhppbooocacaccnhjninhmigbfmpnkh" target="_blank">Super Tab Sorter</a>, a trustworthy alternative to Simple Tab Sorter for people who want more functionality and customization, even if that means additional complexity and resource consumption.
-                                    </p>
-                                    <p>
-                                        If you want something simple and light weight, that will remain that way, you'll probably be happier with Simple Tab Sorter. Simple Tab Sorter has entered "maintenance mode" and Super Tab Sorter is where I plan on adding functionality.
-                                    </p>
-                                    <h4>Tab Group Behavior (New in v0.4.0)</h4>
-                                    <p>Simple Tab Sorter officially supports Chrome's <a href="https://blog.google/products/chrome/manage-tabs-with-google-chrome/" target="_blank">Tab Groups</a> as of v0.4.0.
-                                        Tab Groups will be relocated to the left off all ungrouped tabs, in alphabetical title order, and their contents will be sorted using the same settings as ungrouped tabs.
-                                        <ol class="alert alert-primary">
-                                        If you wish to override the tab group order, I suggest naming your tabs with a numeric prefix that indicates your desired sort order. e.g., "1. Shopping", "2. Learning", "3. Work", etc.
-                                        </ol>  
-                                    </p>
-                                    <h4>Planned removal of Sort By Custom (v0.5.0)</h4>
-                                    <p>
-                                        In my opinion, the introduction of Chrome's Tab Groups has lessoned the need for "Sort By Custom (SBC)".  I think SBC has its place, for more demanding users, but I believe that users most likely to want SBC are more likely to use Super Tab Sorter. For that reason, Sort By Custom will remain
-                                        a sort option in <a href="https://chromewebstore.google.com/detail/super-tab-sorter/jjhppbooocacaccnhjninhmigbfmpnkh" target="_blank">Super Tab Sorter</a> and be removed from Simple Tab Sorter to minimize complexity and potential user confusion.
-                                    </p>
-                                    <h4>General Usage and Behavior</h4>
-                                    <p>Regardless of the settings you choose, it's important to understand the following 2 things:
-                                        <ol class="alert alert-primary">
-                                            <li><strong>Tabs will only be sorted when Simple Tab Sorter's icon is clicked.</strong></li>
-                                            <li><strong>Tabs will only be sorted in the browser window where the icon is clicked.</strong></li>
-                                        </ol>  
-                                        With this in mind, you can safely experiment with different sort options, without reshuffling all the tabs in your main window,
-                                        by opening several tabs in a new browser window and experimenting with the sort options in that window. Please note that extension settings are global,
-                                        so any setting changes you save will be applied to all open windows when you click the Simple Tab Sorter icon later.
-                                    </p>
-                                    <h4>Setting Explanations</h4>
-                                    <h5>Sort By</h5>
-                                    <p>You can sort by Title, URL, or Custom. Only <em>Sort by Custom</em>'s behavior is affected by the "<em>Group From</em>" and "<em>Preserve order within groups</em>"
-                                    settings. <em>Sort by Title</em> and <em>Sort by URL</em> ignore those settings and sort strictly by localized page <em>Title</em> or <em>URL</em> in ascending order.
-                                    All <em>Sort By</em> options support the "<em>Group suspended tabs together</em>" setting, which groups all suspended tabs to the left side of your browser window.</p>
-                                    <h5>Sort pinned tabs</h5>
-                                    <p>
-                                        Simple Tab Sorter <b>ignores</b> pinned tabs by default. If you check the box, pinned tabs will remain grouped together but will be sub-sorted by the same criteria used to sort the rest of your tabs.
-                                    </p>
-                                    <h5>Group suspended tabs together (applicable if using an extension derived from The Great Suspender)</h5>
-                                    <p>Other tab sorting extensions that I've used have grouped all tabs suspended by The Great Suspender together, because The Great Suspender modifies the URL of
-                                        suspended tabs and retains the original URL as a query parameter. I was a major fan of the original The Great Suspender (before the transfer of ownership), but have found that sorting behavior annoying, which was one of my primary
-                                        reasons for creating Simple Tab Sorter.
-                                    </p>
-                                    <p>
-                                        By default, Simple Tab Sorter <strong>will not</strong> <em>Group suspended tabs together</em> - your suspended tabs will be sorted as if they were unsuspended. If you check the box,
-                                        all suspended tabs will be shifted to the far left side of your browser and maintain their relative position to each other unless "<em>Preserve order within groups</em>" is <strong>deselected</strong>,
-                                        in which case the suspended tabs will be subsorted by URL.
-                                    </p>
-                                    <h6>Tab suspender extension id (required if "Group suspended tabs together" is unchecked)</h6>
-                                    Look at the URL in your browser's address bar, for any suspended tab, and you should see something similar to the following...
-                                    <div class="code">
-                                        chrome-extension://<mark>noogafoofpebimajpfpamcfhoaifemoa</mark>/suspended.html#ttl=Google&pos=0&uri=https://www.google.com/
-                                    </div>
-                                    <p></p>
-                                    The example above shows the URL for a suspended "https://www.google.com/" tab that was suspended by <a href="https://chromewebstore.google.com/detail/the-marvellous-suspender/noogafoofpebimajpfpamcfhoaifemoa" target="_blank">The Marvellous Suspender</a> (the de facto The Great Suspender successor) extension.
-                                    The highlighted  portion between <i>chrome-extension://</i> and <i>/suspended.html</i> is the "extension id" that you should copy/paste into the input field directly below "Group suspended tabs together" in the
-                                    <a href="options.html">Settings</a> page - don't forget to click Save!
-
-                                    <p></p>
-                                    <p>Please note that <a href="https://chromewebstore.google.com/detail/the-marvellous-suspender/noogafoofpebimajpfpamcfhoaifemoa" target="_blank">The Marvellous Suspender</a>'s extension id will appear in the "Tab suspender extension id"
-                                        field until you change and save the value in that field. This value can be safely ignored if you're not using The Marvellous Suspender or an extension with a compatible URL convention.
-                                    </p>
-                                    <p></p>
-                                    <h5>Group From (<em>Sort by Custom</em> only)</h5>
-                                    <p>This setting is used to determine whether the first instance of a "tab group" should be identified in order from "<em>Left to Right</em>" or "<em>Right to Left</em>".
-                                        <strong>This allows people to quickly, and easily, determine their desired "tab group" order by manually rearranging only a handful of tabs before clicking on the Simple Tab Sorter icon</strong>.
-                                    </p>
-                                    <p>While this may seem unusual, at first, I encourage you to experiment with <em>Sort by Custom</em> and this setting for a while - I think it will quickly grow on you if you're
-                                        not a fan from the start.
-                                    </p>
-                                    <h5>Preserve order within groups (<em>Sort by Custom</em> only)</h5>
-                                    <p>The default behavior of this extension is to preserve the pre-sorted order of tabs within the sorted tab groups. I find this preferable to sorting everything
-                                        by <em>Title</em> or <em>URL</em>, but included this as an option for others who prefer to have everything sorted alphabetically. If deselected, tabs will be subsorted by URL.</p>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <main class="col-md-10 px-4">
+                <h3 class="padded-title">使用说明</h3>
+                <p>先在 Chrome 里建立分组，再点击工具栏中的增强版图标。每次只整理当前窗口，打开新页面时不会自动移动标签页。</p>
+                <h4>哪些标签页会进组</h4>
+                <p>例如，“开发”组里已经有 <code>github.com/a</code>，点击图标后，组外的 <code>github.com/b</code> 就会加入“开发”。如果“阅读”组也有 GitHub 页面，组外的 GitHub 页面会继续留在组外。</p>
+                <p>只匹配 HTTP 和 HTTPS 网页的完整主机名。忽略协议、端口和路径，区分不同子域名，包括 <code>www</code>。Chrome 内部页、本地文件和没有有效网址的页面不参与匹配。</p>
+                <p>固定标签页不会进组。共享分组参与判断域名是否重复，但扩展不会向其中添加标签页或重排其内部内容。</p>
+                <h4>整理后的顺序</h4>
+                <p>固定标签页在最左侧，随后是按组名排列的已有分组，最后是未分组的标签页。每个普通分组和组外各自按所选方式排序。即使同一网站有多个标签页，也不会新建分组。</p>
+                <ul>
+                    <li>网址（默认）沿用原版排序，忽略协议和开头的 <code>www.</code>，再比较主机名、路径、查询参数和片段。</li>
+                    <li>网页标题按浏览器的语言规则比较。</li>
+                    <li>自定义模式按指定方向读取网站出现的顺序。可保留同一网站内的原始顺序，或按网址排列。</li>
+                </ul>
+                <p>如需恢复原版，打开 <code>chrome://extensions</code>，关闭增强版并重新启用原版。切换扩展不会撤销已经完成的移动。</p>
+                <p><a href="options.html">返回设置</a></p>
             </main>
         </div>
     </div>
-    <script src="jquery-3.7.1.slim.min.js"></script>
-    <script src="bootstrap.min.js"></script>
-    <script src="version.js"></script
 </body>
-
 </html>

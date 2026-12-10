@@ -1,148 +1,130 @@
 'use strict';
 
-// Default to "The Marvellous Suspender" as the de facto The Great Suspender replacement
+// Simple Tab Sorter 增强版，基于 Peter White 的 0.4.2，2026-12-10。
 const THE_MARVELLOUS_SUSPENDER_EXTENSION_ID = "noogafoofpebimajpfpamcfhoaifemoa";
+const NO_GROUP = chrome.tabGroups.TAB_GROUP_ID_NONE;
+let TAB_SUSPENDER_EXTENSION_ID = THE_MARVELLOUS_SUSPENDER_EXTENSION_ID;
+let SUSPENDED_PREFIX = 'chrome-extension://' + TAB_SUSPENDER_EXTENSION_ID + '/suspended.html#';
+let sorting = false;
 
-var TAB_SUSPENDER_EXTENSION_ID = "";
-var SUSPENDED_PREFIX = 'chrome-extension://' + TAB_SUSPENDER_EXTENSION_ID + '/suspended.html#';
-var SUSPENDED_PREFIX_LEN = SUSPENDED_PREFIX.length;
-
-// Extension icon onClick handler...
-chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
-    if (request.type == "click_event") {
-        sortTabGroups();
-        sendResponse({ message: 'success' });
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.type !== 'click_event' || !Number.isInteger(request.windowId) || request.windowId < 0) return;
+    if (sorting) {
+        sendResponse({error: '已有窗口正在整理，请稍后再试。'});
+        return;
     }
-})
+    sorting = true;
+    sortTabGroups(request.windowId)
+        .finally(() => { sorting = false; })
+        .then(() => sendResponse({ok: true}), error => sendResponse({error: error.message}));
+    return true;
+});
 
-// Return whether tab is currently suspended
 function isSuspended(tab) {
-    return tab.url.startsWith(SUSPENDED_PREFIX);
+    return Boolean(tab.url?.startsWith(SUSPENDED_PREFIX));
 }
 
-// One-time installation and v0.4.0 upgrade handlers...
-chrome.runtime.onInstalled.addListener(function (details) {
-
-    var thisVersion = chrome.runtime.getManifest().version;
-    if (details.reason == "install") {
-        chrome.storage.sync.set({
-            installedVersion: thisVersion,
-            newInstall: true,
-            newUpdate: false
-        }, function () {
-            // Prompt for (optional) uninstall feedback so I can see if there's room for improvement...
-            if (chrome.runtime.setUninstallURL) {
-                var uninstallGoogleFormLink = 'https://docs.google.com/forms/d/e/1FAIpQLSe-r_WFNry_KZCwOjdMjDjiS8sEIWmmwY-3hbSmIYV393RLCA/viewform';
-                chrome.runtime.setUninstallURL(uninstallGoogleFormLink);
-            }
-        });
-    } else if (details.reason == "update") {
-        chrome.storage.sync.set({
-            installedVersion: thisVersion,
-            newInstall: false,
-            newUpdate: true
-        }, function () { });
+function tabToUrl(tab, groupSuspendedTabs) {
+    let url = tab.pendingUrl || tab.url;
+    if (!groupSuspendedTabs && !tab.pendingUrl && isSuspended(tab)) {
+        const params = new URLSearchParams(tab.url.slice(SUSPENDED_PREFIX.length));
+        url = params.get('uri') || url;
     }
-})
+    // Chrome may not have a usable URL yet. A blank page cannot match a domain.
+    try {
+        return new URL(url);
+    } catch {
+        return new URL('about:blank');
+    }
+}
 
-// Separate windows must be sorted separately - this is to prevent undesired accidental sorting in other windows...
-async function sortTabGroups() {
+function hostname(tab) {
+    const url = tabToUrl(tab, false);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+    return url.hostname.replace(/\.$/, '');
+}
 
-    let settings = await chrome.storage.sync.get({
-        sortBy: "url",
-        groupFrom: "leftToRight",
-        preserveOrderWithinGroups: false,
+// Only tabs that were already grouped provide evidence. A second distinct
+// group permanently makes this hostname ambiguous for the current pass.
+function planAssignments(tabs, groups) {
+    const owners = new Map();
+    for (const tab of tabs) {
+        if (tab.pinned || tab.groupId === NO_GROUP) continue;
+        const host = hostname(tab);
+        if (!host) continue;
+        if (!owners.has(host)) owners.set(host, tab.groupId);
+        else if (owners.get(host) !== tab.groupId) owners.set(host, null);
+    }
+
+    // Avoid exposing URLs to collaborators through a shared tab group.
+    const targets = new Set(groups.filter(group => !group.shared).map(group => group.id));
+    const assignments = new Map();
+    for (const tab of tabs) {
+        if (tab.pinned || tab.groupId !== NO_GROUP) continue;
+        const id = owners.get(hostname(tab));
+        if (!targets.has(id)) continue;
+        if (!assignments.has(id)) assignments.set(id, []);
+        assignments.get(id).push(tab.id);
+    }
+    return assignments;
+}
+
+async function sortTabGroups(windowId) {
+    const settings = await chrome.storage.sync.get({
+        sortBy: 'url',
+        groupFrom: 'leftToRight',
+        preserveOrderWithinGroups: true,
         groupSuspendedTabs: false,
         tabSuspenderExtensionId: THE_MARVELLOUS_SUSPENDER_EXTENSION_ID,
         sortPinnedTabs: false
     });
+    TAB_SUSPENDER_EXTENSION_ID = settings.tabSuspenderExtensionId;
+    SUSPENDED_PREFIX = 'chrome-extension://' + TAB_SUSPENDER_EXTENSION_ID + '/suspended.html#';
 
-    // I believe this was unnecessary in manifest v2, IIRC, and that the "default window" worked as expected though that's not the case in manifest v3.
-    let currentWindow  = await chrome.windows.getLastFocused()
-
-    let pinnedTabs = await chrome.tabs.query({
-        windowId: currentWindow.id,
-        pinned: true,
-        currentWindow: true,
-    })
-    var groupOffset = pinnedTabs.length
-
-    if (pinnedTabs.length > 0 && settings.sortPinnedTabs) {
-        sortTabs(pinnedTabs, pinnedTabs[0].groupId, settings)
+    const groups = await chrome.tabGroups.query({windowId});
+    const tabs = await chrome.tabs.query({windowId});
+    const assignments = planAssignments(tabs, groups);
+    for (const [groupId, tabIds] of assignments) {
+        // A previous API call may have yielded while a tab was moved or closed.
+        const current = await chrome.tabs.query({windowId});
+        const eligible = new Set(planAssignments(current, groups).get(groupId));
+        const ids = tabIds.filter(id => eligible.has(id));
+        if (ids.length) await chrome.tabs.group({groupId, tabIds: ids});
     }
 
-    await chrome.tabGroups.query({ windowId: currentWindow.id }, function (tabGroups) {
-        // You can prefix your tab group names with numeric values if you'd like to override the sort order...
-        tabGroups.sort(function (a, b) {
-            return b.title.localeCompare(a.title);
-        });
+    const pinned = await chrome.tabs.query({windowId, pinned: true});
+    if (settings.sortPinnedTabs) await sortTabs(pinned, settings);
 
-        // Sort tab groups
-        for (let i = 0; i < tabGroups.length; i++) {
-            let groupId = tabGroups[i].id
-            chrome.tabGroups.move(groupId, { index: groupOffset });
-            chrome.tabs.query({
-                windowId: currentWindow.id,
-                groupId: groupId
-            }, function(tabs) {
-                groupOffset += tabs.length
-                // Sort tabs tab group's tabs while we have a reference to them
-                sortTabs(tabs, groupId, settings)
-            })
-        }
-        // Sort ungrouped tabs
-        chrome.tabs.query({
-            windowId: currentWindow.id,
-            pinned: false,
-            groupId: -1
-        }, function(tabs) {
-            sortTabs(tabs, -1, settings)
-        })
-    })
-}
-
-async function sortTabs(tabs, groupId, settings) {
-    if (tabs.length > 0) {
-        TAB_SUSPENDER_EXTENSION_ID = settings.tabSuspenderExtensionId;
-        SUSPENDED_PREFIX = 'chrome-extension://' + TAB_SUSPENDER_EXTENSION_ID + '/suspended.html#';
-        SUSPENDED_PREFIX_LEN = SUSPENDED_PREFIX.length;
-        let firstTabIndex = tabs[0].index
-        switch (settings.sortBy) {
-            case "url":
-            case "title":
-                sortByTitleOrUrl(tabs, settings.sortBy, settings.groupSuspendedTabs, settings.sortPinnedTabs);
-                break;
-            case "custom":
-                sortByCustom(tabs, settings.groupFrom, settings.groupSuspendedTabs, settings.preserveOrderWithinGroups, settings.sortPinnedTabs);
-                break;
-        }
-
-        const tabIds = tabs.map(function(tab){ return tab.id; })
-        chrome.tabs.move(tabIds, { index: firstTabIndex });
-        if (groupId > -1) {
-            chrome.tabs.group({
-                groupId: groupId,
-                tabIds: tabIds
-            })
-        }
+    // Each move changes the indices of the remaining groups. Pack them from
+    // left to right, and only move tabs within their own contiguous range.
+    let index = pinned.length;
+    groups.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+    for (const group of groups) {
+        const members = await chrome.tabs.query({windowId, groupId: group.id});
+        if (!members.length) continue;
+        if (members[0].index < index) throw new Error('分组位置已变化，请重新整理。');
+        if (!group.shared) await sortTabs(members, settings);
+        if (members[0].index !== index) await chrome.tabGroups.move(group.id, {index});
+        index += members.length;
     }
+    const loose = await chrome.tabs.query({windowId, pinned: false, groupId: NO_GROUP});
+    await sortTabs(loose, settings);
 }
 
-// Returns the tab's suspended URL if 'groupSuspendedTabs' is set - otherwise, return's the current tab's URL or suspended tab's original URL
-function tabToUrl(tab, groupSuspendedTabs) {
-    if (groupSuspendedTabs) {
-        return new URL(tab.url);
+async function sortTabs(tabs, settings) {
+    if (tabs.length < 2) return;
+    const start = tabs[0].index;
+    if (tabs.some((tab, i) => tab.index !== start + i)) {
+        throw new Error('标签页位置已变化，请重新整理。');
+    }
+    const ordered = tabs.slice();
+    if (settings.sortBy === 'custom') {
+        sortByCustom(ordered, settings.groupFrom, settings.groupSuspendedTabs, settings.preserveOrderWithinGroups, settings.sortPinnedTabs);
     } else {
-        const suspendedSuffix = tab.url.slice(SUSPENDED_PREFIX_LEN);
-        if (suspendedSuffix) {
-            var params = new URLSearchParams(suspendedSuffix);
-            for (let [param, val] of params) {
-                if (param === 'uri') {
-                    return new URL(val);
-                }
-            }
-        }
-        return new URL(tab.pendingUrl || tab.url);
+        sortByTitleOrUrl(ordered, settings.sortBy, settings.groupSuspendedTabs, settings.sortPinnedTabs);
+    }
+    if (ordered.some((tab, i) => tab.id !== tabs[i].id)) {
+        await chrome.tabs.move(ordered.map(tab => tab.id), {index: start});
     }
 }
 
